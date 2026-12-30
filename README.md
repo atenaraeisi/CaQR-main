@@ -24,7 +24,7 @@ On Windows, create the environment with `py -3.12 -m venv .venv` and activate it
 | --- | --- |
 | **0.45.3** | Supported and tested with Python 3.12 on Windows. The original 29 tests pass, and a regression test covers the ASTER capture path. |
 | **2.5.2** | Diagnostic run only. The full suite stops at the `BasicAer` import. Running the original non-semantic modules separately exposed legacy imports, QASM export, and SABRE baseline failures. |
-| **2.6.3** | Migration target. The full suite stops at `BasicAer`. The original non-semantic modules also expose legacy CLI imports and QASM export failures. |
+| **2.6.3** | Migration target. The clean checkout stops at legacy Pulse and `BasicAer` imports. With the local Pulse import removals applied, the original non-semantic modules expose further CLI import and QASM export failures. |
 
 See the [pre-migration audit](docs/PRE_MIGRATION_AUDIT.md) for results and the migration checklist.
 
@@ -34,7 +34,7 @@ Run these commands from the repository root. Create `output/` before using the l
 
 ```sh
 mkdir -p output
-python main.py --mode qs -b benchmarks/bv_n10.qasm -k 10 -v 0
+python main.py --mode qs -b benchmarks/bv_n10.qasm -v 0
 python validate.py bv_n10
 
 python main.py --mode sr -b tests/fixtures/sr_reuse_example.qasm --device devices/test_line_3.json -v 1

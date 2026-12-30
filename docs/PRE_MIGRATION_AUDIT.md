@@ -8,7 +8,7 @@ The baseline started at `b44f773` on `main`, which matched `origin/main` after f
 | ASTER plan parity | Width and chain parity matched the QS CLI in 8 of 8 cases across BV10, CC10, and alu-v0_27. The optional GidNET depth comparison matched in 3 of 8 cases. The observed depth gaps were 1 to 7 layers, with different circuit construction for the same plans. |
 | Experiment smoke tests | Exported three BV10 plans. The seven historical QS batch inputs ran successfully. The measurement/reset audit reported BV10 and a deliberately missing input. |
 | Qiskit 2.5.2 diagnostic | The original suite stopped at collection on `BasicAer`. With the semantics module omitted, the local snapshot containing the two pulse-import removals gave 18 passes and 6 failures. Failures covered the legacy `quantumregister` import, `QuantumCircuit.qasm()`, and SABRE metric generation. |
-| Qiskit 2.6.3 diagnostic | The original suite stopped at collection on `BasicAer`. With that module omitted, the same local compatibility snapshot gave 20 passes and 4 failures. The remaining failures came from the legacy `quantumregister` import and `QuantumCircuit.qasm()`. |
+| Qiskit 2.6.3 diagnostic | The clean checkout hits legacy Pulse and `BasicAer` imports during collection. With the two local Pulse import removals and the semantics module omitted, the original non-semantic modules gave 20 passes and 4 failures. The remaining failures came from the legacy `quantumregister` import and `QuantumCircuit.qasm()`. |
 
 ## Retained local research files
 
