@@ -8,7 +8,10 @@ from quantum_utils import output_qasm
 from caqr.reuse_mapping import build_reuse_map
 
 
-def run_qs_caqr(input_argument, verbose=0, weight1=1, weight2=1, target_qubits=None):
+def run_qs_caqr(
+    input_argument, verbose=0, weight1=1, weight2=1, target_qubits=None, *, output_writer=None
+):
+    """Run QS-CaQR and pass its circuit and reuse map to the selected output writer."""
     weight = (1, weight1, weight2)
     qc = get_circuit(input_argument)
     
@@ -60,4 +63,6 @@ def run_qs_caqr(input_argument, verbose=0, weight1=1, weight2=1, target_qubits=N
     map_post = build_reuse_map(chain)
 
     print(f"We reuse {iter} qubits, and now a total of {len(lst_index)} logical qubits are used.")
-    output_qasm(cur_qc, input_argument, map_post)
+    if output_writer is None:
+        output_writer = output_qasm
+    output_writer(cur_qc, input_argument, map_post)
