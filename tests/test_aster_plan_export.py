@@ -3,7 +3,7 @@ from pathlib import Path
 from qiskit import QuantumCircuit
 
 from caqr.modes import qs
-from caqr_hook import active_and_compaction, capture_plan, chains_from_map_post
+from scripts.caqr_hook import active_and_compaction, capture_plan, chains_from_map_post
 
 
 ROOT = Path(__file__).resolve().parents[1]

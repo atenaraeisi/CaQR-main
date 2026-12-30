@@ -42,40 +42,41 @@ python main.py --mode sr -b tests/fixtures/sr_reuse_example.qasm --device device
 
 QS writes `*_reuse.qasm`, `*_reuse_map.txt`, and `*_reuse_chain.txt`. The legacy writer takes benchmark paths in the form `directory/file.qasm`. Omitting `-k` lets the heuristic continue while it finds reuse pairs. The BV10 regression then uses two active wires. `-w1` and `-w2` set the reuse heuristic weights, which default to 1. `validate.py` performs the legacy QS QASM comparison.
 
-SR requires `--device` and writes `*_sr.qasm`, `*_sr_report.json`, and `*_sr_mapping.txt`. The report includes routed and basis-translated metrics alongside a local seeded Qiskit SABRE comparison. The sample device JSON files describe synthetic topologies, and SR routing treats coupling as undirected. Configuration fields used by notebook experiments record synthetic error rates and durations. See the [SR Phase 1 reproduction notes](SR_REPRODUCTION_NOTES.md).
+SR requires `--device` and writes `*_sr.qasm`, `*_sr_report.json`, and `*_sr_mapping.txt`. The report includes routed and basis-translated metrics alongside a local seeded Qiskit SABRE comparison. The sample device JSON files describe synthetic topologies, and SR routing treats coupling as undirected. Configuration fields used by notebook experiments record synthetic error rates and durations. See the [SR Phase 1 reproduction notes](docs/SR_REPRODUCTION_NOTES.md).
 
 ## ASTER reuse-plan experiments
 
 ASTER uses this repository as a source of QS-CaQR candidate plans alongside GidNET. The export calls the same QS compiler as the CLI and captures its ordered reuse map. It adds singleton chains for active wires without reuse and indexes all chains into the companion project's compacted QASM inputs. Use matching original and compacted circuits built with GidNET's `make_plans.py`.
 
-With the companion checkout next to this checkout, a small parity check and export are:
+Run the tools from the repository root. Set the compacted input path to match the location of your GidNET checkout. The example assumes adjacent checkouts and the `output/` directory created above.
 
 ```sh
-python check_caqr_parity.py --benchmarks benchmarks --compact-dir ../GidNET-Qubit-Reuse-Algorithm/benchmarks_compact --circuits bv_n10.qasm
-python caqr_hook.py --benchmarks benchmarks --compact-dir ../GidNET-Qubit-Reuse-Algorithm/benchmarks_compact --circuits bv_n10.qasm --out caqr_plans.csv
+python -m scripts.check_caqr_parity --benchmarks benchmarks --compact-dir ../GidNET-Qubit-Reuse-Algorithm/benchmarks_compact --circuits bv_n10.qasm
+python -m scripts.caqr_hook --benchmarks benchmarks --compact-dir ../GidNET-Qubit-Reuse-Algorithm/benchmarks_compact --circuits bv_n10.qasm --out output/caqr_plans.csv
 ```
 
-Width and chain parity are required. The optional GidNET comparison measures reconstructed circuit depth. The [research workflow notes](notebooks/README.md) document the catalog fields, optional dependencies, and experiment tooling. [GidNET research companion](https://github.com/atenaraeisi/GidNET-Qubit-Reuse-Algorithm)
+Width and chain parity are required. The optional GidNET comparison measures reconstructed circuit depth. Existing ASTER callers can still run `python caqr_hook.py` or import `caqr_hook`. The [research workflow notes](notebooks/README.md) document the catalog fields, optional dependencies, and experiment tooling. [GidNET research companion](https://github.com/atenaraeisi/GidNET-Qubit-Reuse-Algorithm)
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `main.py`, `circuit_analysis.py`, `quantum_utils.py`, `validate.py` | Compiler entry point and legacy QS circuit and validation utilities. |
+| `main.py`, `validate.py`, `caqr_hook.py` | Compiler and validator entry points and ASTER exporter compatibility entry point. |
+| `circuit_analysis.py`, `quantum_utils.py` | Legacy compiler modules. |
 | `caqr/modes/`, `caqr/reuse_mapping.py` | Mode dispatch, QS reuse loop, and reuse-map construction. |
 | `caqr/sr/`, `caqr/device.py` | SR preprocessing, scheduling, routing, metrics, validation, and topology loading. |
-| `benchmarks/`, `devices/`, `tests/` | Existing OpenQASM 2 inputs, synthetic device fixtures, semantic tests, and golden QS outputs. |
-| `caqr_hook.py`, `check_caqr_parity.py`, `experiment3_pipeline_adapter.py` | ASTER plan extraction, CLI comparison, and the optional GidNET reconstruction adapter. |
-| `run_caqr_batch.py`, `audit_gidnet_caqr_mr.py` | QS sample runner and structural measurement/reset audit. |
-| `experiments.ipynb`, `QS-experiment.ipynb`, `testingCaQR.ipynb`, `notebooks/` | CaQR and GidNET comparison notebook source. |
-| `docs/` | Audit, migration notes, and the notice for the GidNET adapter. |
+| `benchmarks/`, `devices/` | OpenQASM 2 benchmark inputs and synthetic target-device examples. |
+| `tests/` | Legacy tests, small circuit fixtures under `fixtures/`, and golden QS outputs under `golden/`. |
+| `scripts/` | ASTER plan export and parity checks, GidNET adapter, QS batch runners, and measurement/reset audit. |
+| `notebooks/` | CaQR experiments and GidNET comparisons. |
+| `docs/` | Reproduction and migration notes, audit, and the GidNET adapter license notice. |
+| `references/` | Citation and local copy instructions for the original CaQR paper. |
 
 ## Known limitations
 
 - QS uses legacy Qiskit bit APIs, classical conditions, and OpenQASM 2 export. The reuse target is heuristic, and reported active width can differ from the QASM register size.
 - SR accepts one- and two-qubit unitary operations with at most one terminal measurement per logical qubit. Its regular-circuit path rejects mid-circuit measurement, reset, classical conditions, control flow, and wider gates in the input. The QAOA branch and calibration-aware scoring remain future work.
 - The local Qiskit SABRE comparison depends on Qiskit version and input size. Treat the small-circuit semantic tests and the historical experiment notebooks as evidence for their recorded configurations.
-- `benchmarks/run.sh` is a historical helper for an external mapper. The Python compiler commands above are the primary run instructions.
 
 ## Provenance and redistribution
 
