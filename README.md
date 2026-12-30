@@ -1,311 +1,82 @@
-# CaQR-main
+# CaQR for ASTER
 
-[![Python Version](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
-[![Qiskit](https://img.shields.io/badge/Qiskit-Supported-purple.svg)](https://qiskit.org/)
-[![Tests](https://img.shields.io/badge/Tests-29%20Passed-brightgreen.svg)]()
+CaQR reuses qubits by introducing measurement and reset into quantum circuits. This repository retains the Qubit Saving implementation from the original public CaQR repository and adds an independent Phase 1 implementation of SWAP Reduction for regular circuits. Cite the CaQR paper by Fei Hua et al., ASPLOS 2023, when using this work. [CaQR paper](https://doi.org/10.1145/3582016.3582030) · [Original CaQR implementation](https://github.com/ruadapt/CaQR)
 
-A research-oriented implementation and extension of **CaQR: A Compiler-Assisted Approach for Qubit Reuse through Dynamic Circuit**.
+| Variant | Objective and scope |
+| --- | --- |
+| **QS-CaQR** (`--mode qs`, default) | Greedily reduces the number of active quantum wires. The local `-k` option gives the heuristic a stopping target. It may finish above or below that target, and the original QASM register declarations are retained. |
+| **SR-CaQR** (`--mode sr`) | Uses a device coupling graph to schedule operations, insert SWAPs, and reclaim physical qubits. This local implementation covers the regular-circuit branch described in the paper. |
 
-This repository is based on the original implementation available at [ruadapt/CaQR](https://github.com/ruadapt/CaQR). It extends that codebase with an independent **SR-CaQR** mode, a physical-qubit-count parameter, regression tests for the original QS-CaQR behavior, and correctness tests for the new SR-CaQR implementation.
+## Installation and compatibility
 
----
+Use Python 3.12 in a fresh virtual environment. The requirements pin the legacy Qiskit SDK and the numerical and graph packages used for this baseline.
 
-## Overview
-
-CaQR is a compiler-assisted approach for qubit reuse through dynamic circuits. It uses mid-circuit measurement and reset to reuse physical qubits during circuit execution. The original paper introduces two main modes:
-
-- **QS-CaQR (Qubit Saving):** reduces the number of qubits required by reusing qubits and resizing logical resources.
-- **SR-CaQR (SWAP Reduction):** reduces the number of SWAP gates by reusing physical qubits.
-
-The original public repository mainly implements the QS-CaQR portion of the paper. This repository keeps that implementation and adds an independent SR-CaQR mode based on the paper.
-
----
-
-## Paper
-
-The implementation is based on the following paper:
-
-**CaQR: A Compiler-Assisted Approach for Qubit Reuse through Dynamic Circuit**  
-Fei Hua, Yuwei Jin, Yanhao Chen, Suhas Vittal, Kevin Krsulich, Lev S. Bishop, John Lapeyre, Ali Javaidi-Abhari, Eddy Z. Zhang  
-ASPLOS 2023
-
-DOI: [10.1145/3582016.3582030](https://doi.org/10.1145/3582016.3582030)
-
----
-
-## Original Repository and Attribution
-
-The initial source code used in this project comes from:
-
-[https://github.com/ruadapt/CaQR](https://github.com/ruadapt/CaQR)
-
-That repository provides the original QS-CaQR implementation. This repository is a derivative work that extends the original code with additional functionality and tests.
-
-Original repository:  
-[https://github.com/ruadapt/CaQR](https://github.com/ruadapt/CaQR)
-
-This repository:  
-[https://github.com/atenaraeisi/CaQR-main](https://github.com/atenaraeisi/CaQR-main)
-
----
-
-## Features
-
-- QS-CaQR mode preserved from the original repository.
-- Independent SR-CaQR mode implemented according to the paper.
-- Physical-qubit-count parameter added through `-k`.
-- Modular structure separating QS-CaQR and SR-CaQR modes.
-- Regression tests for the original QS-CaQR behavior.
-- Correctness tests for SR-CaQR, including reuse, SWAP insertion, measurement/reset, mapping, and semantic equivalence.
-- Experiment notebooks for reproducing and analyzing CaQR behavior.
-
----
-
-## Differences from the Upstream Repository
-
-The upstream repository [ruadapt/CaQR](https://github.com/ruadapt/CaQR) mainly implements QS-CaQR, which covers qubit saving and logical resizing. It does not provide a ready-to-use SR-CaQR implementation. It also does not accept the number of available physical qubits as a direct input parameter in the QS workflow.
-
-This repository makes the following changes:
-
-1. **Added SR-CaQR support.**  
-   The SR-CaQR mode is implemented based on the paper. It includes:
-   - Dynamic mapping
-   - Coupling map support
-   - Critical path analysis
-   - Delaying selected gates
-   - Reclaiming and reusing physical qubits
-   - SWAP insertion
-
-2. **Added the `-k` parameter.**  
-   The `-k` option allows the user to specify the number of physical qubits available on the target hardware. This parameter is used by the QS-CaQR workflow where physical qubit availability matters.
-
-3. **Refactored the project into independent modes.**  
-   The codebase now separates QS-CaQR and SR-CaQR so that both modes can be used and tested independently.
-
-4. **Kept QS-CaQR unchanged where possible.**  
-   The original QS-CaQR behavior is preserved, and regression tests are included to detect unintended changes.
-
-5. **Added correctness tests.**  
-   The test suite currently includes 29 passing tests covering reuse, SWAP, measurement/reset, mapping, and semantic equivalence for small circuits.
-
----
-
-## Project Structure
-
-```text
-CaQR-main/
-├── caqr/
-│   ├── modes/                  # QS-CaQR and SR-CaQR modes
-│   ├── sr/                     # SR-CaQR implementation
-│   ├── device.py               # Device and coupling map handling
-│   ├── reuse_mapping.py        # Reuse mapping logic
-│   └── __init__.py
-├── benchmarks/                 # Example QASM benchmark files
-├── devices/                    # Device information
-├── tests/                      # Correctness and regression tests
-├── main.py                     # Main entry point
-├── circuit_analysis.py         # Circuit analysis utilities
-├── experiments.ipynb           # General CaQR experiments
-├── QS-experiment.ipynb         # QS-CaQR experiments
-├── SR_REPRODUCTION_NOTES.md    # Notes on reproducing SR-CaQR
-└── README.md
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
 ```
 
----
+On Windows, create the environment with `py -3.12 -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`. Use `requirements.txt` for a compiler-only installation.
 
-## Requirements
+| Qiskit | Status |
+| --- | --- |
+| **0.45.3** | Supported and tested with Python 3.12 on Windows. The original 29 tests pass, and a regression test covers the ASTER capture path. |
+| **2.5.2** | Diagnostic run only. The full suite stops at the `BasicAer` import. Running the original non-semantic modules separately exposed legacy imports, QASM export, and SABRE baseline failures. |
+| **2.6.3** | Migration target. The full suite stops at `BasicAer`. The original non-semantic modules also expose legacy CLI imports and QASM export failures. |
 
-- Python 3.8 or newer
-- Qiskit
-- networkx
+See the [pre-migration audit](docs/PRE_MIGRATION_AUDIT.md) for results and the migration checklist.
 
-The notebooks in this repository record the environment used for the experiments. Depending on your Qiskit version, minor API adjustments may be required.
+## Run the compilers
 
----
+Run these commands from the repository root. Create `output/` before using the legacy QS writer. In PowerShell, use `New-Item -ItemType Directory -Force output`.
 
-## Installation
-
-Install the main dependencies:
-
-```bash
-pip install qiskit networkx
-```
-
-If you are using a specific Qiskit version for reproducibility, install that version explicitly.
-
----
-
-## Usage
-
-### QS-CaQR
-
-Run QS-CaQR on a benchmark circuit:
-
-```bash
-python main.py -b benchmarks/bv_n10.qasm -v 0 -k 10
-```
-
-Arguments:
-
-- `-b`: path to the QASM benchmark file
-- `-v`: verbosity level
-  - `0`: only the result
-  - `1`: display the circuit
-- `-k`: number of physical qubits available on the target device
-
-The output is typically written to the `output/` directory with a `_reuse` suffix.
-
-### SR-CaQR
-
-Run SR-CaQR on a benchmark circuit:
-
-```bash
-python main.py -b benchmarks/bv_n10.qasm -v 0 --mode sr
-```
-
-To see all available options:
-
-```bash
-python main.py --help
-```
-
----
-
-## Parameter `-k`
-
-The `-k` parameter was added because the original QS-CaQR workflow did not directly accept the number of physical qubits available on the target hardware.
-
-Example:
-
-```bash
-python main.py -b benchmarks/bv_n10.qasm -v 0 -k 10
-```
-
-Here, `-k 10` means that the target hardware or simulated device has 10 physical qubits. This value is used by the mapping and reuse logic when deciding how qubits can be allocated and reused.
-
----
-
-## Tests
-
-Run the test suite with:
-
-```bash
-python -m pytest tests/
-```
-
-At the time of writing, 29 tests pass successfully. These tests cover:
-
-- Qubit reuse
-- SWAP insertion
-- Measurement and reset behavior
-- Mapping correctness
-- Semantic equivalence between the original circuit and the transformed circuit
-- Regression behavior for QS-CaQR
-
-The SR-CaQR implementation has been validated on small circuits. Larger-scale validation is part of ongoing work.
-
----
-
-## Experiments
-
-The file `experiments.ipynb` contains the main experiments for this repository.
-
-Key observations so far:
-
-- CaQR was run on Qiskit and verified to execute correctly.
-- On BV10, CaQR reduces the requirement from 10 qubits to 2 resources.
-- The reuse chain behavior was identified and analyzed.
-- The upstream public repository mainly implements QS-CaQR, not SR-CaQR.
-- After refactoring, QS-CaQR and SR-CaQR are independent modes.
-- QS-CaQR was preserved and protected with regression tests.
-- SR-CaQR Phase 1 was implemented based on the paper.
-- Correctness tests for SR-CaQR pass on small circuits and produce logically equivalent outputs.
-
-Additional notebooks:
-
-- `QS-experiment.ipynb`: QS-CaQR experiments.
-- `SR_REPRODUCTION_NOTES.md`: notes for reproducing SR-CaQR results.
-
----
-
-## Validation
-
-To validate QS-CaQR output, first generate the output with `main.py`, then run:
-
-```bash
+```sh
+mkdir -p output
+python main.py --mode qs -b benchmarks/bv_n10.qasm -k 10 -v 0
 python validate.py bv_n10
+
+python main.py --mode sr -b tests/fixtures/sr_reuse_example.qasm --device devices/test_line_3.json -v 1
 ```
 
-Make sure the corresponding benchmark output has already been generated.
+QS writes `*_reuse.qasm`, `*_reuse_map.txt`, and `*_reuse_chain.txt`. The legacy writer takes benchmark paths in the form `directory/file.qasm`. Omitting `-k` lets the heuristic continue while it finds reuse pairs. The BV10 regression then uses two active wires. `-w1` and `-w2` set the reuse heuristic weights, which default to 1. `validate.py` performs the legacy QS QASM comparison.
 
----
+SR requires `--device` and writes `*_sr.qasm`, `*_sr_report.json`, and `*_sr_mapping.txt`. The report includes routed and basis-translated metrics alongside a local seeded Qiskit SABRE comparison. The sample device JSON files describe synthetic topologies, and SR routing treats coupling as undirected. Configuration fields used by notebook experiments record synthetic error rates and durations. See the [SR Phase 1 reproduction notes](SR_REPRODUCTION_NOTES.md).
 
-## Implementation Notes
+## ASTER reuse-plan experiments
 
-### QS-CaQR
+ASTER uses this repository as a source of QS-CaQR candidate plans alongside GidNET. The export calls the same QS compiler as the CLI and captures its ordered reuse map. It adds singleton chains for active wires without reuse and indexes all chains into the companion project's compacted QASM inputs. Use matching original and compacted circuits built with GidNET's `make_plans.py`.
 
-The QS-CaQR implementation is kept close to the original upstream code. Regression tests are included to ensure that changes made for SR-CaQR do not accidentally alter the QS-CaQR behavior.
+With the companion checkout next to this checkout, a small parity check and export are:
 
-### SR-CaQR
-
-The SR-CaQR implementation follows the paper and includes the following steps:
-
-1. Dynamic mapping
-2. Coupling map handling
-3. Critical path analysis
-4. Delaying selected gates
-5. Reclaiming and reusing physical qubits
-6. SWAP insertion
-
-The current implementation is experimental but has passed correctness tests on small circuits. It produces logically equivalent outputs compared with the original circuits in the tested cases.
-
----
-
-## Reproducibility
-
-For details about reproducing the SR-CaQR results, see:
-
-```text
-SR_REPRODUCTION_NOTES.md
+```sh
+python check_caqr_parity.py --benchmarks benchmarks --compact-dir ../GidNET-Qubit-Reuse-Algorithm/benchmarks_compact --circuits bv_n10.qasm
+python caqr_hook.py --benchmarks benchmarks --compact-dir ../GidNET-Qubit-Reuse-Algorithm/benchmarks_compact --circuits bv_n10.qasm --out caqr_plans.csv
 ```
 
-The notebooks also contain the exact commands and workflows used during development.
+Width and chain parity are required. The optional GidNET comparison measures reconstructed circuit depth. The [research workflow notes](notebooks/README.md) document the catalog fields, optional dependencies, and experiment tooling. [GidNET research companion](https://github.com/atenaraeisi/GidNET-Qubit-Reuse-Algorithm)
 
----
+## Repository layout
 
-## Citation
+| Path | Contents |
+| --- | --- |
+| `main.py`, `circuit_analysis.py`, `quantum_utils.py`, `validate.py` | Compiler entry point and legacy QS circuit and validation utilities. |
+| `caqr/modes/`, `caqr/reuse_mapping.py` | Mode dispatch, QS reuse loop, and reuse-map construction. |
+| `caqr/sr/`, `caqr/device.py` | SR preprocessing, scheduling, routing, metrics, validation, and topology loading. |
+| `benchmarks/`, `devices/`, `tests/` | Existing OpenQASM 2 inputs, synthetic device fixtures, semantic tests, and golden QS outputs. |
+| `caqr_hook.py`, `check_caqr_parity.py`, `experiment3_pipeline_adapter.py` | ASTER plan extraction, CLI comparison, and the optional GidNET reconstruction adapter. |
+| `run_caqr_batch.py`, `audit_gidnet_caqr_mr.py` | QS sample runner and structural measurement/reset audit. |
+| `experiments.ipynb`, `QS-experiment.ipynb`, `testingCaQR.ipynb`, `notebooks/` | CaQR and GidNET comparison notebook source. |
+| `docs/` | Audit, migration notes, and the notice for the GidNET adapter. |
 
-If you use this project in academic work, please cite the original CaQR paper.
+## Known limitations
 
-```bibtex
-@inproceedings{hua2023caqr,
-  title={CaQR: A Compiler-Assisted Approach for Qubit Reuse through Dynamic Circuit},
-  author={Hua, Fei and Jin, Yuwei and Chen, Yanhao and Vittal, Suhas and Krsulich, Kevin and Bishop, Lev S. and Lapeyre, John and Javaidi-Abhari, Ali and Zhang, Eddy Z.},
-  booktitle={Proceedings of the 28th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 3},
-  pages={59--71},
-  year={2023},
-  doi={10.1145/3582016.3582030}
-}
-```
+- QS uses legacy Qiskit bit APIs, classical conditions, and OpenQASM 2 export. The reuse target is heuristic, and reported active width can differ from the QASM register size.
+- SR accepts one- and two-qubit unitary operations with at most one terminal measurement per logical qubit. Its regular-circuit path rejects mid-circuit measurement, reset, classical conditions, control flow, and wider gates in the input. The QAOA branch and calibration-aware scoring remain future work.
+- The local Qiskit SABRE comparison depends on Qiskit version and input size. Treat the small-circuit semantic tests and the historical experiment notebooks as evidence for their recorded configurations.
+- `benchmarks/run.sh` is a historical helper for an external mapper. The Python compiler commands above are the primary run instructions.
 
-Original repository:  
-[https://github.com/ruadapt/CaQR](https://github.com/ruadapt/CaQR)
+## Provenance and redistribution
 
-This repository:  
-[https://github.com/atenaraeisi/CaQR-main](https://github.com/atenaraeisi/CaQR-main)
-
----
-
-## License
-
-This repository is based on the original implementation from [ruadapt/CaQR](https://github.com/ruadapt/CaQR). Please consult the original repository for its license terms. This derivative work should be used and distributed in compliance with the original license and the terms of the original project.
-
-If you plan to redistribute this repository, add an explicit license file and ensure that the original attribution requirements are satisfied.
-
----
-
-## Acknowledgements
-
-This project builds on the original CaQR implementation by the authors of the paper and the contributors to [ruadapt/CaQR](https://github.com/ruadapt/CaQR). Their work provided the foundation for the QS-CaQR implementation and the overall structure of the codebase.
-
-The SR-CaQR mode, the `-k` parameter, the refactored mode structure, and the additional correctness tests were developed in this repository.
+The QS lineage comes from `ruadapt/CaQR`. This repository introduced the mode split, independent SR Phase 1 implementation, QS target budget, and ASTER tooling. The retained GidNET compilation adapter comes from the companion repository and carries its [MIT notice](docs/GidNET-MIT-LICENSE.txt). The [original CaQR repository](https://github.com/ruadapt/CaQR) provides no explicit license file. The licensing status of inherited CaQR source and benchmark files should be confirmed before broader redistribution.
