@@ -20,7 +20,7 @@ import csv
 import traceback
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 BENCH_DIR = ROOT / "benchmarks"
 CAQR_DIR = ROOT / "output"
 GIDNET_DIR = ROOT / "output_v2" / "gidnet"

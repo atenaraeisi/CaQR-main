@@ -15,22 +15,13 @@ class BV10RegressionTest(unittest.TestCase):
     def run_in_temp_repo(self, args):
         with tempfile.TemporaryDirectory() as tmp:
             workdir = Path(tmp)
-            for filename in [
-                "main.py",
-                "circuit_analysis.py",
-                "quantum_utils.py",
-                "validate.py",
-            ]:
-                shutil.copy2(ROOT / filename, workdir / filename)
-
-            shutil.copytree(ROOT / "caqr", workdir / "caqr")
             (workdir / "benchmarks").mkdir()
             (workdir / "output").mkdir()
             shutil.copy2(ROOT / "benchmarks" / "bv_n10.qasm", workdir / "benchmarks" / "bv_n10.qasm")
             shutil.copy2(ROOT / "benchmarks" / "qelib1.inc", workdir / "benchmarks" / "qelib1.inc")
 
             result = subprocess.run(
-                [sys.executable, "main.py"] + args,
+                [sys.executable, str(ROOT / "main.py"), *args],
                 cwd=workdir,
                 capture_output=True,
                 text=True,
@@ -43,7 +34,7 @@ class BV10RegressionTest(unittest.TestCase):
             self.assert_golden_file(workdir, "bv_n10_reuse.qasm")
 
             validate = subprocess.run(
-                [sys.executable, "validate.py", "bv_n10"],
+                [sys.executable, str(ROOT / "validate.py"), "bv_n10"],
                 cwd=workdir,
                 capture_output=True,
                 text=True,

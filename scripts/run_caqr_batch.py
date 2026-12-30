@@ -8,7 +8,7 @@ from time import perf_counter
 from qiskit import QuantumCircuit
 
 from caqr.modes.qs import run_qs_caqr
-from caqr_hook import active_and_compaction
+from scripts.caqr_hook import active_and_compaction
 
 
 CIRCUITS = (

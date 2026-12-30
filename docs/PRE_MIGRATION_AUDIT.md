@@ -12,6 +12,8 @@ The baseline started at `b44f773` on `main`, which matched `origin/main` after f
 
 ## Retained local research files
 
+These notes describe the first cleanup. The physical cleanup later moved the local results, extra benchmark inputs, notebook originals and checkpoints, and obsolete mapper helper into a sibling archive. Its manifest records the original paths, archive paths, and SHA-256 digests.
+
 - A local backup reference points to the starting commit. A sibling snapshot preserves the original working files and research results, including the notebook outputs, experiment tables and figures, generated QASM, and scratch runs.
 - The upstream-derived `circuit_analysis.py` and `quantum_utils.py` had two local edits removing unused Pulse imports. The edits are retained locally and in a standalone patch. The upstream repository has no explicit license file, so the new cleanup commits avoid distributing modified copies of those two source files.
 - The 52 additional QASMBench-derived inputs and `benchmarks.zip` remain local pending provenance and redistribution review. Existing tracked benchmark and golden fixtures are part of the original remote history.

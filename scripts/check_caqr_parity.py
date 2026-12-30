@@ -12,11 +12,12 @@ from tempfile import TemporaryDirectory
 
 from qiskit import QuantumCircuit
 
-import caqr_hook as hook
 from caqr.modes import qs
+from scripts import caqr_hook as hook
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_ADAPTER = "scripts.experiment3_pipeline_adapter"
 WIDTH_MESSAGE = re.compile(r"We reuse \d+ qubits, and now a total of (\d+) logical qubits")
 
 
@@ -56,15 +57,18 @@ def main():
     parser.add_argument("--k-fracs", default="0.3,0.5,0.7")
     parser.add_argument("--w1", type=float, default=1)
     parser.add_argument("--w2", type=float, default=1)
-    parser.add_argument("--adapter", default="experiment3_pipeline_adapter")
+    parser.add_argument("--adapter", default=DEFAULT_ADAPTER)
     args = parser.parse_args()
 
     adapter = None
     if args.gidnet_dir:
         sys.path.append(str(args.gidnet_dir.resolve()))
-    if args.gidnet_dir or args.adapter != "experiment3_pipeline_adapter":
+    adapter_name = args.adapter
+    if adapter_name == "experiment3_pipeline_adapter":
+        adapter_name = DEFAULT_ADAPTER
+    if args.gidnet_dir or adapter_name != DEFAULT_ADAPTER:
         try:
-            adapter = importlib.import_module(args.adapter)
+            adapter = importlib.import_module(adapter_name)
         except ImportError as error:
             parser.error(f"Cannot load depth adapter {args.adapter!r}: {error}")
 
