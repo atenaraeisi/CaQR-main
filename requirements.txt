@@ -1,0 +1,6 @@
+# Pre-migration research environment validated on CPython 3.12.
+qiskit==0.45.3
+networkx==3.3
+numpy==1.26.4
+scipy==1.17.1
+rustworkx==0.18.1
